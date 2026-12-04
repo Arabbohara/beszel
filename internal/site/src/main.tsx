@@ -91,7 +91,11 @@ const App = memo(() => {
 	}
 })
 
+// Inside VegeCoop System Portal the settings tab shows only the settings, not the tool's navigation
+const embedded = window.self !== window.top
+
 const Layout = () => {
+	const page = useStore($router)
 	const authenticated = useStore($authenticated)
 	const copyContent = useStore($copyContent)
 	const direction = useStore($direction)
@@ -109,9 +113,11 @@ const Layout = () => {
 				</Suspense>
 			) : (
 				<div style={{ "--container": `${layoutWidth ?? defaultLayoutWidth}px` } as React.CSSProperties}>
-					<div className="container">
-						<Navbar />
-					</div>
+					{!(embedded && page?.route === "settings") && (
+						<div className="container">
+							<Navbar />
+						</div>
+					)}
 					<div className="container relative">
 						<Suspense>
 							<ActiveAlerts className="mb-4" />

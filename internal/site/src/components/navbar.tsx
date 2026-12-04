@@ -242,6 +242,8 @@ export default function Navbar() {
 					</TooltipContent>
 				</Tooltip>
 				{!embedded && <ModeToggle />}
+				{/* Inside the portal, settings are in its 設定 page (tab サーバー) */}
+				{!embedded && (
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<Link
@@ -256,6 +258,7 @@ export default function Navbar() {
 						<Trans>Settings</Trans>
 					</TooltipContent>
 				</Tooltip>
+				)}
 				{!embedded && (
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
