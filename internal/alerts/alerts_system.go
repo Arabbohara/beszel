@@ -437,6 +437,11 @@ func (am *AlertManager) sendSystemAlert(alert SystemAlertData) {
 		// app.Logger().Error("failed to save alert record", "err", err)
 		return
 	}
+	notifyPortal(portalAlert{
+		System: systemName, SystemID: alert.systemRecord.Id, Metric: alert.name, Triggered: alert.triggered,
+		Value: alert.val, Threshold: alert.threshold, Unit: alert.unit, Minutes: alert.min,
+		Title: subject, Message: body,
+	})
 	am.SendAlert(AlertMessageData{
 		UserID:   alert.alertData.UserID,
 		SystemID: alert.systemRecord.Id,

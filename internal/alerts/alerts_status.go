@@ -158,6 +158,10 @@ func (am *AlertManager) sendStatusAlert(alertStatus string, systemName string, a
 
 	// Get system ID for the link
 	systemID := alertData.SystemID
+	notifyPortal(portalAlert{
+		System: systemName, SystemID: systemID, Metric: "Status", Triggered: triggered,
+		Title: title, Message: message,
+	})
 
 	return am.SendAlert(AlertMessageData{
 		UserID:   alertData.UserID,
