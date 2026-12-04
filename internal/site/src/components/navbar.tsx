@@ -44,6 +44,9 @@ const CommandPalette = lazy(() => import("./command-palette"))
 
 const isMac = navigator.platform.toUpperCase().indexOf("MAC") >= 0
 
+// Inside VegeCoop System Portal: the portal shows the logo and account, so they are hidden here
+const embedded = window.self !== window.top
+
 export default function Navbar() {
 	const [addSystemDialogOpen, setAddSystemDialogOpen] = useState(false)
 	const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -58,14 +61,16 @@ export default function Navbar() {
 			</Suspense>
 			<AddSystemDialog open={addSystemDialogOpen} setOpen={setAddSystemDialogOpen} />
 
-			<Link
-				href={basePath}
-				aria-label="Home"
-				className="p-2 ps-0 me-3 group"
-				onMouseEnter={runOnce(() => import("@/components/routes/home"))}
-			>
-				<Logo className="h-[1.2rem] md:h-5 fill-foreground" />
-			</Link>
+			{!embedded && (
+				<Link
+					href={basePath}
+					aria-label="Home"
+					className="p-2 ps-0 me-3 group"
+					onMouseEnter={runOnce(() => import("@/components/routes/home"))}
+				>
+					<Logo className="h-[1.2rem] md:h-5 fill-foreground" />
+				</Link>
+			)}
 			<Button
 				variant="outline"
 				className="hidden md:block text-sm text-muted-foreground px-4"
@@ -83,7 +88,7 @@ export default function Navbar() {
 
 			{/* mobile menu */}
 			<div className="ms-auto flex items-center text-xl md:hidden">
-				<ModeToggle />
+				{!embedded && <ModeToggle />}
 				<Button variant="ghost" size="icon" onClick={() => setCommandPaletteOpen(true)}>
 					<SearchIcon className="h-[1.2rem] w-[1.2rem]" />
 				</Button>
@@ -96,8 +101,12 @@ export default function Navbar() {
 						<MenuIcon />
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="end">
-						<DropdownMenuLabel className="max-w-40 truncate">{pb.authStore.record?.email}</DropdownMenuLabel>
-						<DropdownMenuSeparator />
+						{!embedded && (
+							<>
+								<DropdownMenuLabel className="max-w-40 truncate">{pb.authStore.record?.email}</DropdownMenuLabel>
+								<DropdownMenuSeparator />
+							</>
+						)}
 						<DropdownMenuGroup>
 							<DropdownMenuItem
 								onClick={() => navigate(getPagePath($router, "containers"))}
@@ -154,13 +163,17 @@ export default function Navbar() {
 								</DropdownMenuItem>
 							)}
 						</DropdownMenuGroup>
-						<DropdownMenuSeparator />
-						<DropdownMenuGroup>
-							<DropdownMenuItem onSelect={logOut} className="flex items-center">
-								<LogOutIcon className="h-4 w-4 me-2.5" />
-								<Trans>Log Out</Trans>
-							</DropdownMenuItem>
-						</DropdownMenuGroup>
+						{!embedded && (
+							<>
+								<DropdownMenuSeparator />
+								<DropdownMenuGroup>
+									<DropdownMenuItem onSelect={logOut} className="flex items-center">
+										<LogOutIcon className="h-4 w-4 me-2.5" />
+										<Trans>Log Out</Trans>
+									</DropdownMenuItem>
+								</DropdownMenuGroup>
+							</>
+						)}
 					</DropdownMenuContent>
 				</DropdownMenu>
 			</div>
@@ -228,7 +241,7 @@ export default function Navbar() {
 						<Trans>Network Monitors</Trans>
 					</TooltipContent>
 				</Tooltip>
-				<ModeToggle />
+				{!embedded && <ModeToggle />}
 				<Tooltip>
 					<TooltipTrigger asChild>
 						<Link
@@ -243,6 +256,7 @@ export default function Navbar() {
 						<Trans>Settings</Trans>
 					</TooltipContent>
 				</Tooltip>
+				{!embedded && (
 				<DropdownMenu>
 					<DropdownMenuTrigger asChild>
 						<button aria-label="User Actions" className={cn(buttonVariants({ variant: "ghost", size: "icon" }))}>
@@ -266,6 +280,7 @@ export default function Navbar() {
 						</DropdownMenuItem>
 					</DropdownMenuContent>
 				</DropdownMenu>
+				)}
 				{!isReadOnlyUser() && (
 					<Button variant="outline" className="flex gap-1 ms-2" onClick={() => setAddSystemDialogOpen(true)}>
 						<PlusIcon className="h-4 w-4 -ms-1" />

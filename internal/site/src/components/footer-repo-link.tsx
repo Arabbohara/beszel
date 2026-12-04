@@ -6,6 +6,8 @@ import { Trans } from "@lingui/react/macro"
 
 export function FooterRepoLink() {
 	const newVersion = useStore($newVersion)
+	// Hidden inside VegeCoop System Portal
+	if (window.self !== window.top) return null
 	return (
 		<div className="flex gap-1.5 justify-end items-center pe-3 sm:pe-6 mt-3.5 mb-4 text-xs opacity-80">
 			<a
@@ -23,7 +25,7 @@ export function FooterRepoLink() {
 				className="text-muted-foreground hover:text-foreground duration-75"
 				rel="noopener"
 			>
-				Beszel {globalThis.BESZEL.HUB_VERSION}
+				VegeCoop {globalThis.BESZEL.HUB_VERSION}
 			</a>
 			{newVersion?.v && (
 				<>
