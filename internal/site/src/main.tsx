@@ -15,6 +15,8 @@ import { alertManager } from "@/lib/alerts"
 import { isAdmin, pb, updateUserSettings } from "@/lib/api.ts"
 import { dynamicActivate, getLocale } from "@/lib/i18n"
 import {
+	$allSystemsById,
+	$allSystemsByName,
 	$authenticated,
 	$copyContent,
 	$direction,
@@ -149,6 +151,24 @@ const I18nApp = () => {
 			</ThemeProvider>
 		</I18nProvider>
 	)
+}
+
+// Inside the VegeCoop portal: use the portal's light/dark theme (?vc_theme=)
+const portalTheme = new URLSearchParams(location.search).get("vc_theme")
+if (portalTheme === "dark" || portalTheme === "light") {
+	localStorage.setItem("ui-theme", portalTheme)
+}
+
+// Inside the VegeCoop portal: tell it which server is open, so it can link to that system's tickets
+if (embedded) {
+	const post = () => {
+		const page = $router.get()
+		const id = page?.route === "system" ? String(page.params.id) : null
+		const name = id ? ($allSystemsById.get()[id]?.name ?? $allSystemsByName.get()[id]?.name ?? id) : null
+		window.parent.postMessage({ vc: "showing", tool: "server", key: name }, "*")
+	}
+	$router.subscribe(post)
+	$allSystemsById.subscribe(post)
 }
 
 ReactDOM.createRoot(document.getElementById("app") as HTMLElement).render(
