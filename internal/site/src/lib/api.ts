@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro"
 import PocketBase from "pocketbase"
 import { basePath } from "@/components/router"
 import { toast } from "@/components/ui/use-toast"
-import { dynamicActivate, getLocale } from "@/lib/i18n"
+import { dynamicActivate, getLocale, portalLang } from "@/lib/i18n"
 import type { ChartTimes, UserSettings } from "@/types"
 import { $alerts, $allSystemsById, $allSystemsByName, $userSettings, hydrateUserSettings } from "./stores"
 import { chartTimeData, debounce } from "./utils"
@@ -91,7 +91,7 @@ export async function updateUserSettings() {
 	try {
 		const req = await pb.collection("user_settings").getFirstListItem("", { fields: "settings" })
 		hydrateUserSettings(req.settings)
-		dynamicActivate(req.settings.lang || getLocale())
+		dynamicActivate(portalLang || req.settings.lang || getLocale())
 		return
 	} catch (e) {
 		console.error("get settings", e)
@@ -100,7 +100,7 @@ export async function updateUserSettings() {
 	try {
 		const createdSettings = await pb.collection("user_settings").create({ user: pb.authStore.record?.id })
 		hydrateUserSettings(createdSettings.settings)
-		dynamicActivate(createdSettings.settings.lang || getLocale())
+		dynamicActivate(portalLang || createdSettings.settings.lang || getLocale())
 	} catch (e) {
 		console.error("create settings", e)
 	}

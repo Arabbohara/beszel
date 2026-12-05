@@ -33,7 +33,13 @@ export async function dynamicActivate(locale: string) {
 	}
 }
 
+/** Inside the VegeCoop portal: the portal user's language (?vc_lang=ja|en) wins over saved settings */
+export const portalLang = ((l) => (l === "ja" || l === "en" ? l : null))(
+	new URLSearchParams(location.search).get("vc_lang")
+)
+
 export function getLocale() {
+	if (portalLang) return portalLang
 	// let locale = detect(fromUrl("lang"), fromStorage("lang"), fromNavigator(), "en")
 	let locale = detect(fromStorage("lang"), fromNavigator(), "en")
 	// log if dev
